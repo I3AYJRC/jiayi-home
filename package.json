@@ -1,6 +1,6 @@
 {
   "name": "jiayi-home",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": true,
   "description": "家忆 - 家庭账本、提醒与 3D 物品清单",
   "author": "江仁聪",
@@ -54,9 +54,10 @@
         }
       ],
       "icon": "build/icon.ico",
-      "artifactName": "家忆-Setup-${version}.${ext}"
+      "artifactName": "Jiayi-Setup-${version}.${ext}"
     },
     "nsis": {
+      "language": "2052",
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,

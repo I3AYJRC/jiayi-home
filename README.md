@@ -7,6 +7,15 @@
 课程：**《数智编程技术基础及应用》个人标志性成果**  
 作者：**江仁聪（数字经济2501）**  
 仓库：<https://github.com/I3AYJRC/jiayi-home>
+当前版本：**v1.0.0**（[Releases](https://github.com/I3AYJRC/jiayi-home/releases/latest)）
+
+## 界面预览
+
+| 家庭首页 | 3D 物品清单 |
+| --- | --- |
+| ![家庭首页](docs/images/fig-home.png) | ![3D 物品清单](docs/images/fig-inventory.png) |
+| AI 找物并在 3D 中定位 | 2D / 3D 户型编辑 |
+| ![AI 找物](docs/images/fig-ai-find.png) | ![户型编辑](docs/images/fig-layout.png) |
 
 ## 功能
 
@@ -25,7 +34,7 @@
 - Three.js / React Three Fiber / Drei（3D 房屋与物品标记）
 - Recharts（账本统计）、dayjs（日期）、lucide-react（图标）
 - DeepSeek API（`deepseek-flash`，文本 + 图片理解）
-- Cloudflare Workers 中转服务（见 `relay/`），DeepSeek Key 只保存在服务端；不经过中转的家庭数据不会上传
+- Cloudflare Workers 中转服务（见 `relay/`），DeepSeek Key 只保存在服务端；只有主动发起 AI 请求时才上传当前指令及必要的家庭索引上下文
 - electron-builder + NSIS（Windows x64 安装包）
 
 ## 本地开发
@@ -46,12 +55,9 @@ pnpm run build
 ### 配置 AI（开发环境）
 
 发布版已内置作者部署的中转服务地址（`electron/config.cjs`），正常安装使用不需要填写 Key。
-以下配置只用于本地开发或自建中转：
-
-1. 复制 `.env.example` 为 `.env.local`，填入 `DEEPSEEK_API_KEY`；或在
-2. 启动应用后，在“管理中心 → AI 服务”填写 **AI 中转服务地址**，或填写本机备用 Key。
-
-`.env.local`、DeepSeek Key 和本地数据库都不会被提交到 Git。
+本地开发需要直连测试时，可在启动应用的终端中临时设置 `DEEPSEEK_API_KEY`
+（应用不会自动读取 `.env` 文件）；也可以在“管理中心 → AI 服务”填写
+**AI 中转服务地址**或本机备用 Key。DeepSeek Key 和本地数据库都不会被提交到 Git。
 
 部署 Cloudflare Workers 中转服务的步骤见 [relay/README.md](relay/README.md)。
 
@@ -61,9 +67,10 @@ pnpm run build
 pnpm run dist
 ```
 
-产物位于 `release/`，安装包为 `家忆-Setup-<版本>.exe`。
+产物位于 `release/`，安装包为 `Jiayi-Setup-<版本>.exe`。**请先把安装包复制到桌面、下载目录等短路径后再运行**：若直接从很深的目录运行，NSIS 可能报 `Error writing temporary file`。应用与快捷方式名称仍为“家忆”。
 
 > 安装包未做商业代码签名。Windows 可能弹出 SmartScreen 提示，选择“更多信息 → 仍要运行”即可；这不影响本地功能。
+> 安装向导为简体中文。GitHub Releases 页面会同时提供安装包下载。
 
 `patches/app-builder-lib@26.18.0.patch` 是一个 Windows 构建兼容补丁：在生成卸载程序时改为从临时安装器读取，而不是直接执行它，避免被本机 SmartScreen 阻断构建。执行 `pnpm install` 时会自动应用。
 
@@ -72,7 +79,7 @@ pnpm run dist
 - 家庭账本、提醒、物品、成员、分类和设置都保存在本机 SQLite 数据库。
 - 数据默认位于 Electron 的 `userData` 目录（Windows 通常在 `%APPDATA%\家忆`），文件名为 `jiayi.db`。
 - 管理中心支持数据库备份与恢复；恢复前会校验文件并进行确认。
-- 调用 AI 时只发送当前指令所需的上下文、文本或图片，不发送整个数据库；使用中转服务时，DeepSeek Key 不会下发到客户端。
+- 只有用户主动发起 AI 请求时，客户端才会把当前指令、所选图片（如有）和用于定位/填表的索引上下文（物品清单、成员、分类、房间、家具等）发送给中转服务，再由中转转发给 DeepSeek；账目明细、提醒日志、设置和未选中的本地照片不会发送。中转服务代码不存储请求内容，限流只记录次数；使用中转服务时，DeepSeek Key 不会下发到客户端。
 - 物品照片保存在本机数据库中，删除物品时对应记录会被删除。
 
 ## 目录
@@ -82,11 +89,13 @@ electron/        Electron 主进程、预加载脚本、SQLite 数据层、AI �
 src/             React 渲染进程（页面、3D 场景、2D 户型编辑器、样式）
 build/           应用图标与构建资源
 relay/           Cloudflare Workers AI 中转服务
+docs/images/     课程文档与 README 使用的界面截图、功能图和 AI 流程图
 ```
 
 ## 已知限制
 
 - 仅支持 Windows x64。
+- 安装包请从较短路径运行；过深路径可能触发 NSIS 临时文件错误。
 - 不包含手机端、多用户登录、云同步、语音识别、弧形墙和门窗开孔；这些不在本次课程作品范围内。
 - 户型由矩形房间与预设家具组成。
 - 应用内更新检查只提示新版本，下载安装包后仍需手动覆盖安装。
@@ -95,3 +104,4 @@ relay/           Cloudflare Workers AI 中转服务
 ## 开发说明
 
 开发过程保留了至少三轮可追踪的代码迭代；每轮改动的背景、依据和效果记录在交付的《作品说明文档》中。AI 使用范围、提示词策略以及作者判断与测试责任见同批交付的《AI 使用说明》。
+版本记录见 [CHANGELOG.md](CHANGELOG.md)。

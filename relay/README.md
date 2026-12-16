@@ -1,12 +1,12 @@
 # 家忆 AI 中转服务
 
-这是一个部署在 Cloudflare Workers 上的轻量中转服务，只做三件事：
+这是一个部署在 Cloudflare Workers 上的轻量中转服务，主要做三件事：
 
 - 保管 DeepSeek API Key（`DEEPSEEK_API_KEY`，通过 `wrangler secret put` 设置，不写入代码或应用安装包）；
-- 仅允许携带 `X-Jiayi-Client: jiayi-home/1.0` 的请求访问；
+- 要求请求携带 `X-Jiayi-Client: jiayi-home/1.0` 标识头（该标识用于区分客户端，不是强鉴权）；
 - 代理 `deepseek-flash` 的文本与图片对话请求，并可选通过 KV 做简单限流。
 
-家庭数据不会经过这里，服务端不存储、不记录请求内容。
+应用主动发起 AI 请求时，指令、所选图片和用于定位/填表的索引上下文会经过本中转服务转发给 DeepSeek；中转代码不保存、不记录请求内容（限流只统计次数）。账目明细、提醒日志、设置和未选中的本地照片不会随请求发送。
 
 本项目当前使用的示例实例：<https://jiayi-ai-relay.jiayihome.workers.dev>（只接受带
 `X-Jiayi-Client: jiayi-home/1.0` 的请求，并启用了每日 300 次、单 IP 每分钟 20 次的限流）。
