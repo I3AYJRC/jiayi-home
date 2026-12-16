@@ -1,0 +1,12 @@
+minimumReleaseAgeExclude:
+  - lucide-react@1.93.0
+  - vite@8.4.4
+
+onlyBuiltDependencies:
+  - electron
+  - esbuild
+
+ignoredBuiltDependencies:
+  - electron-winstaller
+
+verifyDepsBeforeRun: false
