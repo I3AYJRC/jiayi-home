@@ -45,7 +45,8 @@ pnpm run build
 
 ### 配置 AI（开发环境）
 
-二选一即可：
+发布版已内置作者部署的中转服务地址（`electron/config.cjs`），正常安装使用不需要填写 Key。
+以下配置只用于本地开发或自建中转：
 
 1. 复制 `.env.example` 为 `.env.local`，填入 `DEEPSEEK_API_KEY`；或在
 2. 启动应用后，在“管理中心 → AI 服务”填写 **AI 中转服务地址**，或填写本机备用 Key。
@@ -63,6 +64,8 @@ pnpm run dist
 产物位于 `release/`，安装包为 `家忆-Setup-<版本>.exe`。
 
 > 安装包未做商业代码签名。Windows 可能弹出 SmartScreen 提示，选择“更多信息 → 仍要运行”即可；这不影响本地功能。
+
+`patches/app-builder-lib@26.18.0.patch` 是一个 Windows 构建兼容补丁：在生成卸载程序时改为从临时安装器读取，而不是直接执行它，避免被本机 SmartScreen 阻断构建。执行 `pnpm install` 时会自动应用。
 
 ## 数据与隐私
 

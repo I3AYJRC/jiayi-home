@@ -8,6 +8,10 @@
 
 家庭数据不会经过这里，服务端不存储、不记录请求内容。
 
+本项目当前使用的示例实例：<https://jiayi-ai-relay.jiayihome.workers.dev>（只接受带
+`X-Jiayi-Client: jiayi-home/1.0` 的请求，并启用了每日 300 次、单 IP 每分钟 20 次的限流）。
+如果要部署自己的实例，请继续阅读下面的步骤；这样使用的是你自己的 DeepSeek Key 和 Workers 额度。
+
 ## 部署
 
 在已安装 Wrangler 并登录 Cloudflare 的终端中，进入本目录：

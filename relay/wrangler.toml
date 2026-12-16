@@ -7,9 +7,6 @@ workers_dev = true
 GLOBAL_DAILY_LIMIT = "300"
 IP_MINUTE_LIMIT = "20"
 
-# Optional: bind a KV namespace for persistent rate limiting.
-# Create one with: npx wrangler kv namespace create JIAYI_AI_KV
-# Then add the returned id below and uncomment the binding.
-# [[kv_namespaces]]
-# binding = "AI_KV"
-# id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+[[kv_namespaces]]
+binding = "AI_KV"
+id = "af4ffb017bc04e988b26d0880c035e47"
