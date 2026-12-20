@@ -8,8 +8,10 @@
 
 应用主动发起 AI 请求时，指令、所选图片和用于定位/填表的索引上下文会经过本中转服务转发给 DeepSeek；中转代码不保存、不记录请求内容（限流只统计次数）。账目明细、提醒日志、设置和未选中的本地照片不会随请求发送。
 
-本项目当前使用的示例实例：<https://jiayi-ai-relay.jiayihome.workers.dev>（只接受带
-`X-Jiayi-Client: jiayi-home/1.0` 的请求，并启用了每日 300 次、单 IP 每分钟 20 次的限流）。
+本项目当前使用的实例：<https://ai.jiayicsj.site>（只接受带
+`X-Jiayi-Client: jiayi-home/1.0` 的请求，并启用了每日 300 次、单 IP 每分钟 20 次的限流）；
+原有的 <https://jiayi-ai-relay.jiayihome.workers.dev> 入口也仍保留。
+自定义域名通过 `wrangler.toml` 的 `routes`（`custom_domain = true`）绑定，绑定时该域名的 DNS 区域需已在同一 Cloudflare 账户中激活。
 如果要部署自己的实例，请继续阅读下面的步骤；这样使用的是你自己的 DeepSeek Key 和 Workers 额度。
 
 ## 部署

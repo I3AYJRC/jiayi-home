@@ -7,7 +7,7 @@
 课程：**《数智编程技术基础及应用》个人标志性成果**  
 作者：**江仁聪（数字经济2501）**  
 仓库：<https://github.com/I3AYJRC/jiayi-home>
-当前版本：**v1.0.0**（[Releases](https://github.com/I3AYJRC/jiayi-home/releases/latest)）
+当前版本：**v1.0.1**（[Releases](https://github.com/I3AYJRC/jiayi-home/releases/latest)）
 
 ## 界面预览
 
@@ -34,7 +34,7 @@
 - Three.js / React Three Fiber / Drei（3D 房屋与物品标记）
 - Recharts（账本统计）、dayjs（日期）、lucide-react（图标）
 - DeepSeek API（`deepseek-flash`，文本 + 图片理解）
-- Cloudflare Workers 中转服务（见 `relay/`），DeepSeek Key 只保存在服务端；只有主动发起 AI 请求时才上传当前指令及必要的家庭索引上下文
+- Cloudflare Workers 中转服务（见 `relay/`，当前实例通过自定义域名 `ai.jiayicsj.site` 提供），DeepSeek Key 只保存在服务端；只有主动发起 AI 请求时才上传当前指令及必要的家庭索引上下文
 - electron-builder + NSIS（Windows x64 安装包）
 
 ## 本地开发
@@ -99,6 +99,7 @@ docs/images/     课程文档与 README 使用的界面截图、功能图和 AI 
 - 不包含手机端、多用户登录、云同步、语音识别、弧形墙和门窗开孔；这些不在本次课程作品范围内。
 - 户型由矩形房间与预设家具组成。
 - 应用内更新检查只提示新版本，下载安装包后仍需手动覆盖安装。
+- AI 功能需要能够访问中转域名 `ai.jiayicsj.site` 的网络；若所在网络无法访问，可在“管理中心 → AI 服务”填写自己的本机备用 Key 作为回退。
 - 演示视频需要由作者本人录制（见交付文档中的脚本与分镜）。
 
 ## 开发说明

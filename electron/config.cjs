@@ -5,6 +5,6 @@ module.exports = {
   productName: '家忆',
   githubOwner: 'I3AYJRC',
   githubRepo: 'jiayi-home',
-  aiRelayUrl: 'https://jiayi-ai-relay.jiayihome.workers.dev/v1/chat',
+  aiRelayUrl: 'https://ai.jiayicsj.site/v1/chat',
   aiModel: 'deepseek-flash'
 }
