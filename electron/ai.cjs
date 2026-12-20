@@ -78,10 +78,15 @@ function friendlyMessageForStatus(status) {
 }
 
 async function postJson(url, headers, body, timeoutMs) {
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), timeoutMs)
-  try {
-    let response
+  const maxAttempts = 3
+  const retryDelaysMs = [500, 1200]
+  let response
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    if (attempt > 0) {
+      await new Promise((resolve) => setTimeout(resolve, retryDelaysMs[attempt - 1] || 1200))
+    }
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), timeoutMs)
     try {
       response = await fetch(url, {
         method: 'POST',
@@ -97,26 +102,30 @@ async function postJson(url, headers, body, timeoutMs) {
       if (error && error.name === 'AbortError') {
         throw new Error('AI 响应超时，请检查网络后重试')
       }
-      throw new Error('无法连接 AI 服务，请检查网络后重试')
+      if (attempt === maxAttempts - 1) {
+        throw new Error('无法连接 AI 服务，请检查网络后重试')
+      }
+      continue
+    } finally {
+      clearTimeout(timer)
     }
-
-    let data = null
-    try {
-      data = await response.json()
-    } catch {
-      if (!response.ok) throw new Error(friendlyMessageForStatus(response.status))
-      throw new Error('AI 服务返回了无法解析的内容，请稍后重试')
-    }
-
-    if (!response.ok) {
-      const detail = data && data.error && data.error.message
-      const statusMessage = friendlyMessageForStatus(response.status)
-      throw new Error(detail && response.status === 400 ? `请求格式需要调整：${detail}` : statusMessage)
-    }
-    return data
-  } finally {
-    clearTimeout(timer)
+    break
   }
+
+  let data = null
+  try {
+    data = await response.json()
+  } catch {
+    if (!response.ok) throw new Error(friendlyMessageForStatus(response.status))
+    throw new Error('AI 服务返回了无法解析的内容，请稍后重试')
+  }
+
+  if (!response.ok) {
+    const detail = data && data.error && data.error.message
+    const statusMessage = friendlyMessageForStatus(response.status)
+    throw new Error(detail && response.status === 400 ? `请求格式需要调整：${detail}` : statusMessage)
+  }
+  return data
 }
 
 function extractContent(data) {

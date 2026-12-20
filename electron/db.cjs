@@ -5,6 +5,7 @@ const dayjs = require('dayjs')
 const customParseFormat = require('dayjs/plugin/customParseFormat')
 const fs = require('node:fs')
 const path = require('node:path')
+const config = require('./config.cjs')
 
 dayjs.extend(customParseFormat)
 
@@ -122,6 +123,17 @@ function ensureSettingsDefaults() {
     const existing = get('SELECT key FROM settings WHERE key = ?', [key])
     if (!existing) setSetting(key, value)
   }
+}
+
+function normalizeRelayUrl(value) {
+  return String(value || '').trim().replace(/\/+$/, '')
+}
+
+function migrateLegacyAiRelayUrl() {
+  const configured = normalizeRelayUrl(getSetting('ai_relay_url'))
+  if (!configured) return
+  const legacy = new Set((config.legacyAiRelayUrls || []).map(normalizeRelayUrl))
+  if (legacy.has(configured)) setSetting('ai_relay_url', '')
 }
 
 function createSchema() {
@@ -869,6 +881,7 @@ function openDatabase(filePath) {
   db = new DatabaseSync(filePath)
   createSchema()
   ensureSettingsDefaults()
+  migrateLegacyAiRelayUrl()
   seedInitialDataIfNeeded()
   return db
 }
@@ -1348,7 +1361,10 @@ function updateSettings(payload) {
     if (!EDITABLE_SETTING_KEYS.has(key)) continue
     if (['onboarding_done', 'close_to_tray', 'auto_launch'].includes(key)) {
       setSetting(key, !!value)
-    } else if (['family_name', 'ai_relay_url', 'ai_model'].includes(key)) {
+    } else if (key === 'ai_relay_url') {
+      const relayValue = String(value ?? '').trim()
+      setSetting(key, normalizeRelayUrl(relayValue) === normalizeRelayUrl(config.aiRelayUrl) ? '' : relayValue)
+    } else if (['family_name', 'ai_model'].includes(key)) {
       setSetting(key, String(value ?? '').trim())
     }
   }
